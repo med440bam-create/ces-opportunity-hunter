@@ -90,7 +90,7 @@ nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
 </div>
 <nav id="nav">
   <button data-t="chat" class="on">Chat</button>
-  <button data-t="offres">Offres</button>
+  <button data-t="offres">Pistes</button>
   <button data-t="valid">À valider</button>
   <button data-t="suivi">Suivi</button>
 </nav>
@@ -351,12 +351,12 @@ function rO(){
   p.appendChild(el('div','k','Les suggestions IA sont des pistes d’organisations à explorer, pas des offres réelles confirmées. Consulte le portail officiel, ouvre chaque annonce et vérifie dates, critères et frais avant toute candidature.'));
   const ct=el('div','row');
   ct.appendChild(btn('Tri : '+(sortBy==='note'?'note':'date limite'),()=>{sortBy=sortBy==='note'?'date':'note';rO()},'s'));
-  ct.appendChild(btn(hideExp?'Afficher les offres expirées':'Masquer les offres expirées',()=>{hideExp=!hideExp;rO()},'s'));
+  ct.appendChild(btn(hideExp?'Afficher les anciennes pistes':'Masquer les anciennes pistes',()=>{hideExp=!hideExp;rO()},'s'));
   p.appendChild(ct);
-  if(!opps.length)p.appendChild(el('div','c','Aucune offre pour l’instant.'));
+  if(!opps.length)p.appendChild(el('div','c','Aucune piste pour l’instant.'));
   opps.map((o,i)=>[o,i]).filter(([o])=>!(hideExp&&(expired(o)||o.statut==='Offre fermée'))).sort((x,y)=>sortBy==='note'?(y[0].note||0)-(x[0].note||0):(parseD(x[0].date_limite)||new Date(9e12))-(parseD(y[0].date_limite)||new Date(9e12))).forEach(([o,i])=>{
     const c=el('div','c');
-    const tt=el('b','',o.titre||'Offre');c.appendChild(tt);
+    const tt=el('b','',o.titre||'Piste à explorer');c.appendChild(tt);
     if(o.statut)tt.appendChild(el('span','badge',o.statut));
     if(o.verif)c.appendChild(el('div','k','Vérification : '+o.verif));
     c.appendChild(el('div','k',(o.organisation||'?')+' · '+(o.ville||'')+' '+(o.pays||'')));
@@ -364,7 +364,8 @@ function rO(){
     c.appendChild(el('div','',(o.frais||'frais à confirmer')));
     c.appendChild(el('div','',(o.note?'Note '+o.note+'/10 — ':'')+(o.pourquoi||'')));
     c.appendChild(el('div',okMail(o.email)?'':'warn','Contact : '+(okMail(o.email)?o.email:'aucun e-mail officiel trouvé')));
-    const check=el('label','k','');const verified=el('input');verified.type='checkbox';verified.checked=!!o.source_verified;verified.onchange=()=>{o.source_verified=verified.checked;o.statut=verified.checked?'Offre officielle vérifiée':'Piste IA à vérifier';so();rO()};check.appendChild(verified);check.appendChild(document.createTextNode(' J’ai consulté une annonce officielle et vérifié qu’elle est encore ouverte.'));c.appendChild(check);
+    const source=el('input');source.type='url';source.placeholder='Colle le lien officiel de l’annonce CES';source.value=o.lien||'';source.onchange=()=>{o.lien=source.value.trim();so();rO()};c.appendChild(source);
+    const check=el('label','k','');const verified=el('input');verified.type='checkbox';verified.checked=!!o.source_verified;verified.onchange=()=>{if(verified.checked&&!okUrl(o.lien)){verified.checked=false;note.textContent='Ajoute d’abord le lien de l’annonce officielle.';return;}o.source_verified=verified.checked;o.statut=verified.checked?'Offre officielle vérifiée':'Piste IA à vérifier';so();rO()};check.appendChild(verified);check.appendChild(document.createTextNode(' J’ai consulté cette annonce officielle et vérifié qu’elle est encore ouverte.'));c.appendChild(check);
     const r=el('div','row');
     if(okUrl(o.lien)){const a=el('a','btn s','Annonce');a.href=o.lien;a.target='_blank';a.rel='noopener';r.appendChild(a)}
     if(!o.draft&&o.source_verified)r.appendChild(btn('Préparer l’e-mail',async function(){this.disabled=true;this.textContent='Rédaction…';await draft(i);rO()}));
@@ -391,7 +392,7 @@ async function search(){
   let n=0;
   for(let q=0;q<QS.length;q++){
     prog('Recherche '+(q+1)+'/'+QS.length+' en cours…',q/QS.length*60);
-    const ask=RULES+'\nDate du jour : '+today+'.\nTÂCHE (volontariats CES uniquement, aucun stage) : propose des pistes réalistes d’organisations d’accueil CES accessibles avec un anglais B1 : '+QS[q]+'. Ignore celles déjà trouvées : '+opps.map(o=>o.titre).join(' ; ')+'.\nRéponds UNIQUEMENT par un tableau JSON, sans texte autour. Chaque élément : {"piste":"A","titre":"","organisation":"","pays":"","ville":"","dates":"","date_limite":null,"langue":"","frais":"à confirmer","note":nombre sur 10,"pourquoi":"1 phrase","lien":"https://youth.europa.eu/solidarity_fr","email":null}. N’invente jamais un e-mail ni une date : mets null.';
+    const ask=RULES+'\nDate du jour : '+today+'.\nTÂCHE : propose uniquement des idées d’organisations réelles et connues à explorer pour des missions CES dans ce domaine : '+QS[q]+'. Il ne s’agit PAS d’offres ouvertes confirmées. N’invente pas d’organisation ; si tu n’en connais aucune avec certitude, retourne []. Ignore les doublons : '+opps.map(o=>o.titre).join(' ; ')+'.\nRéponds UNIQUEMENT par un tableau JSON. Chaque élément : {"titre":"type de mission à explorer","organisation":"nom réel seulement si certain, sinon vide","pays":"","ville":"","dates":"à vérifier","date_limite":null,"langue":"à vérifier","frais":"à confirmer","note":nombre sur 10 pour la pertinence seulement,"pourquoi":"piste non vérifiée","lien":null,"email":null}. Ne donne jamais de date, de lien ou d’e-mail inventé.';
     try{
       const r=await llmJson(ask);
       (Array.isArray(r)?r:[]).filter(x=>x&&x.titre).forEach(x=>{
