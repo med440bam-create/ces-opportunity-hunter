@@ -283,17 +283,9 @@ const okUrl=u=>/^https?:\/\//.test(u||'');
 
 async function verify(i){
   const o=opps[i];
-  const ask=RULES+'\nAnalyse cette offre CES (sans inventer de date ni d’e-mail si tu n’en es pas sûr) : '+JSON.stringify({titre:o.titre,organisation:o.organisation,lien:o.lien})+'\nRéponds UNIQUEMENT par un JSON {"ouverte":null,"date_limite":"","frais":"","email":null,"commentaire":"1 phrase"}.';
-  try{
-    const r=await llmJson(ask);
-    if(r){
-      if(r.date_limite)o.date_limite=r.date_limite;
-      if(r.frais)o.frais=r.frais;
-      if(okMail(r.email))o.email=r.email;
-      o.verif=r.commentaire||'';
-      so();
-    }
-  }catch(e){note.textContent='Vérification impossible : '+e.message}
+  const ask=RULES+'\\nÉvalue uniquement la pertinence potentielle de cette piste pour le profil local. Tu ne peux pas consulter le web et tu ne peux pas confirmer que l’offre existe. Fiche : '+JSON.stringify({titre:o.titre,organisation:o.organisation,pays:o.pays,lien:o.lien})+'\\nRéponds UNIQUEMENT par un JSON {\"commentaire\":\"1 phrase prudente\",\"points_a_verifier\":[\"annonce officielle\",\"date limite\",\"durée\",\"langue\",\"frais\"]}.';
+  try{const r=await llmJson(ask);if(r){o.verif=r.commentaire||'À vérifier sur la source officielle.';o.points_a_verifier=Array.isArray(r.points_a_verifier)?r.points_a_verifier:[];so()}}
+  catch(e){note.textContent='Analyse impossible : '+e.message}
 }
 async function lettre(i){
   const o=opps[i];
