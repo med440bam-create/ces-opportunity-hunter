@@ -103,13 +103,7 @@ nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
 <div id="bar"><textarea id="box" rows="1" placeholder="Écris à ton agent…"></textarea><button id="send">Envoyer</button></div>
 
 <script>
-const RULES = `Tu es CES Opportunity Hunter, l’assistant personnel de l'utilisateur. Réponds toujours en français, de façon claire et concise (écran de téléphone).
-PROFIL : 21 ans, Castres, permis B. BUT3 Techniques de Commercialisation (parcours Développement de la relation client), IUT Castres, 2024-2027. Langues : français natif, anglais B1, espagnol B1 (ne propose pas de missions exigeant un anglais courant). Expériences : stage relation client chez Only Assurance (relances impayés, CRM Odoo, devis), organisation d’un défilé de mode au Jardin de l’Évêché à Castres (~100 spectateurs, lieu négocié, logistique), bénévolat Action Contre la Faim à Djibouti (2023-2024). Compétences : vente, négociation, prospection, suivi client, bases du marketing digital, Excel, PowerPoint, Word. Intérêts : jiu-jitsu brésilien, grappling, voyages, cuisine, cultures.
-OBJECTIF UNIQUE : volontariat Corps européen de solidarité (CES) après son BUT, 6 à 12 mois, départ dans 6 à 12 mois, frais pris en charge au maximum. Il ne veut PAS de stage : ne propose jamais de stage, uniquement des volontariats CES.
-SECTEURS : sport, éducation, social/humanitaire, communication/marketing, protection animale.
-GÉOGRAPHIE : priorité 1 Irlande, Malte ; priorité 2 Pays-Bas, Danemark, Suède, Finlande, Allemagne, Portugal, Espagne ; priorité 3 Amérique et Asie en complément. Ne présente jamais une mission hors pays admissibles comme une mission CES. Vérifie les exigences linguistiques.
-CV RÉEL (source de vérité, n’ajoute rien d’autre) : l'utilisateur, Castres, , , permis B. Profil : en 3e année de BUT TC, souhaite partir à l’étranger après son diplôme en volontariat pour vivre une expérience internationale et progresser en anglais. Expériences : Stagiaire gestion de la relation client, Only Assurance, Castres, 3 mois 2025-2026 (relances clients par téléphone et courriel pour impayés et pièces manquantes via CRM Odoo ; devis ; communication et suivi client) ; Organisateur défilé de mode, Jardin de l’Évêché, Castres, 2024-2025 (événement public d’une centaine de spectateurs, recherche et négociation du lieu, logistique) ; Bénévole Action Contre la Faim, Djibouti, 2023-2024 (actions de terrain à l’international, travail d’équipe, adaptabilité). Compétences : vente, négociation, relance et suivi client, devis, prospection, bases du marketing digital, analyse commerciale, business plan, Odoo, Pack Office. Sa tutrice de stage est Marylin Naceur (ne la mentionne pas dans les candidatures de volontariat sauf demande). L’objectif du CV est un volontariat de 6 à 12 mois (ne jamais écrire « stage de 12 semaines », même si son CV PDF le dit).
-RÈGLES : cherche d’abord sur youth.europa.eu/solidarity et les sites officiels des organisations. Vérifie la date limite : n’affiche pas comme active une offre dont la date limite est dépassée. Pour chaque offre : organisation, pays/ville, domaine, durée, dates, date limite, langue, frais pris en charge (pris en charge / partiels / non pris en charge / à confirmer), lien officiel, contact officiel, note /10 expliquée. Ne fabrique jamais d’adresse e-mail, ne prétends jamais qu’une mission est entièrement financée sans confirmation officielle, n’invente aucune information. Si rien de pertinent, dis-le. Pour les candidatures : e-mail personnalisé et lettre adaptés à l’organisation, anglais simple adapté au B1, jamais générique. Tu ne peux pas envoyer d’e-mail : tu rédiges, il copie et envoie lui-même. Si une information est inconnue, dis-le.`;
+const RULES = "Tu es CES Opportunity Hunter, assistant dédié au volontariat du Corps européen de solidarité (CES). Réponds en français, clairement et de façon concise.\nOBJECTIF : aider à trouver des missions de volontariat CES de 6 à 12 mois, jamais des stages ou des emplois. Les préférences, les domaines, la durée et les compétences de l’utilisateur sont décrits dans son profil local s’il en a ajouté un.\nFIABILITÉ : cette application n’a pas de moteur de recherche web intégré. Les résultats générés par l’IA sont des pistes à explorer, jamais des offres confirmées. Ne fabrique pas d’organisation, de mission, de lien, de date limite, de contact ou d’adresse e-mail. Si une information n’est pas connue, indique « à vérifier » ou laisse-la vide.\nPour chaque offre, distingue clairement une idée d’organisation, une annonce officielle consultée et une candidature. Une offre ne peut être marquée vérifiée que si l’utilisateur a consulté une annonce officielle. Vérifie le pays, la durée, la date limite, la langue, les critères d’éligibilité et les frais (voyage, logement, nourriture, argent de poche, assurance). Ne promets jamais une prise en charge complète sans source officielle.\nPour les candidatures, rédige des messages personnalisés à partir du profil local de l’utilisateur. N’invente aucune expérience, compétence ou coordonnée. Aucun e-mail n’est envoyé automatiquement.";
 
 const KEY = 'ces_hunter_v1';
 const OK = 'ces_opps_v1';
@@ -118,7 +112,7 @@ const CFG_KEY = 'ces_free_cfg_v1';
 const DEFAULTS = {
   openrouter: 'openrouter/free',
   groq: 'llama-3.3-70b-versatile',
-  gemini: 'gemini-3.8-flash',
+  gemini: 'gemini-2.5-flash',
   ollama: 'llama3.2'
 };
 
@@ -231,7 +225,7 @@ function addSrc(d,srcs){
 }
 function render(){
   log.textContent='';
-  if(!turns.length)add('assistant','Bonjour l'utilisateur ! Cette version fonctionne sans Claude avec une API gratuite (OpenRouter, Groq, Gemini ou Ollama en local). Renseigne ta clé dans la barre API en haut puis clique sur Sauver. Par quoi on commence ?');
+  if(!turns.length)add('assistant','Bonjour ! Cette version fonctionne sans Claude avec une API gratuite (OpenRouter, Groq, Gemini ou Ollama en local). Renseigne ta clé dans la barre API en haut puis clique sur Sauver. Par quoi on commence ?');
   turns.forEach(t=>add(t.role,t.content,t.sources));
 }
 $('reset').onclick=()=>{if(ctl)ctl.abort();turns=[];save();render()};
@@ -304,7 +298,7 @@ async function lettre(i){
 }
 async function cvA(i){
   const o=opps[i];
-  const ask=RULES+'\nAdapte le CV de l'utilisateur à cette offre : propose (1) un titre/objectif d’une ligne, (2) un paragraphe « Profil & objectif » de 3 à 4 phrases, (3) les puces d’expérience reformulées et réordonnées selon l’offre (Only Assurance, défilé de mode, Djibouti), (4) les compétences à mettre en avant en premier. Utilise uniquement les faits du CV réel. Anglais simple (B1) si l’organisation est étrangère. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"cv":"texte complet"}.';
+  const ask=RULES+'\nAdapte le CV du candidat à cette offre : propose (1) un titre/objectif d’une ligne, (2) un paragraphe « Profil & objectif » de 3 à 4 phrases, (3) les puces d’expérience reformulées et réordonnées selon l’offre (Only Assurance, défilé de mode, Djibouti), (4) les compétences à mettre en avant en premier. Utilise uniquement les faits du CV réel. Anglais simple (B1) si l’organisation est étrangère. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"cv":"texte complet"}.';
   try{const r=await llmJson(ask);if(r&&r.cv){o.cv=String(r.cv);so()}}catch(e){note.textContent='CV adapté impossible : '+e.message}
 }
 function cp(t){try{navigator.clipboard.writeText(t).then(()=>note.textContent='Copié.',()=>note.textContent='Copie impossible : sélectionne le texte à la main.')}catch(e){note.textContent='Copie impossible : sélectionne le texte à la main.'}}
@@ -428,7 +422,7 @@ async function draftAll(){
 }
 async function draft(i){
   const o=opps[i];
-  const ask=RULES+'\nRédige un e-mail de candidature personnalisé pour cette offre (jamais générique, valorise Only Assurance, Djibouti, le défilé de mode, adapté à l’organisation). Anglais simple (B1) si l’organisation est étrangère, sinon français. Précise qu’il candidate à un volontariat CES de 6 à 12 mois après son BUT. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"objet":"","corps":""}. Signature : l'utilisateur, . N’invente aucun fait.';
+  const ask=RULES+'\nRédige un e-mail de candidature personnalisé pour cette offre (jamais générique, valorise Only Assurance, Djibouti, le défilé de mode, adapté à l’organisation). Anglais simple (B1) si l’organisation est étrangère, sinon français. Précise qu’il candidate à un volontariat CES de 6 à 12 mois après son BUT. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"objet":"","corps":""}. Ne fabrique aucune coordonnée ; laisse une signature à compléter. N’invente aucun fait.';
   try{
     const r=await llmJson(ask);
     if(r&&r.corps){o.draft={objet:String(r.objet||''),corps:String(r.corps)};o.statut='En attente de validation';so()}
