@@ -342,11 +342,28 @@ function rest(){
   c.appendChild(btn('Restaurer',()=>{try{const a=JSON.parse(ta.value);if(Array.isArray(a)){opps=a;so();rS()}}catch(e){note.textContent='Sauvegarde invalide.'}}));
   p.insertBefore(c,p.children[2]);
 }
+function manualForm(){
+  const p=$('offres');
+  const c=el('div','c');
+  c.appendChild(el('b','','Ajouter une annonce trouvée sur le portail officiel CES'));
+  const fields=[['titre','Nom de la mission'],['organisation','Organisation'],['pays','Pays'],['ville','Ville'],['duree','Durée (ex. 6 mois)'],['dates','Dates de la mission'],['date_limite','Date limite de candidature'],['langue','Langue demandée'],['frais','Frais pris en charge (détails)'],['lien','Lien HTTPS de l’annonce officielle']];
+  const inputs={};
+  fields.forEach(([key,placeholder])=>{const i=el('input');i.type='text';i.placeholder=placeholder;i.setAttribute('aria-label',placeholder);inputs[key]=i;c.appendChild(i)});
+  c.appendChild(btn('Enregistrer l’annonce',()=>{
+    const data={};fields.forEach(([key])=>data[key]=inputs[key].value.trim());
+    if(!data.titre||!data.organisation||!data.lien.startsWith('https://')){note.textContent='Indique au minimum le titre, l’organisation et un lien HTTPS officiel.';return;}
+    data.id=Date.now()+'_'+Math.random().toString(36).slice(2,7);data.note=0;data.pourquoi='Annonce ajoutée manuellement depuis une source consultée par l’utilisateur.';data.source_verified=true;data.statut='Annonce vérifiée par moi';
+    opps.unshift(data);so();rO();note.textContent='Annonce ajoutée au suivi. Vérifie les détails avant de préparer ta candidature.';
+  }));
+  c.appendChild(btn('Annuler',()=>c.remove(),'s'));
+  p.insertBefore(c,p.children[1]||null);
+}
 function rO(){
   const p=$('offres');p.textContent='';
   const top=el('div','row');
   const b=btn('Générer des pistes d’organisations',()=>search(true));b.id='go';b.disabled=!!window.busy;top.appendChild(b);
-  const addLink=el('a','btn s','Portail officiel CES');addLink.href='https://youth.europa.eu/solidarity/young-people/volunteering_en';addLink.target='_blank';addLink.rel='noopener';top.appendChild(addLink);
+  const addLink=el('a','btn s','Voir les offres officielles');addLink.href='https://youth.europa.eu/go-abroad/volunteering/opportunities_en';addLink.target='_blank';addLink.rel='noopener';top.appendChild(addLink);
+  top.appendChild(btn('Ajouter une annonce officielle',()=>manualForm()));
   p.appendChild(top);
   const pg=el('div','prog');pg.id='prog';pg.style.display=window.busy?'block':'none';pg.appendChild(el('i'));p.appendChild(pg);
   p.appendChild(el('div','k','Les suggestions IA sont des pistes d’organisations à explorer, pas des offres réelles confirmées. Consulte le portail officiel, ouvre chaque annonce et vérifie dates, critères et frais avant toute candidature.'));
