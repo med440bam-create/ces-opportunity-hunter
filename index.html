@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>CES Opportunity Hunter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CES Hunter">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{--bg:#f7f6f2;--fg:#1f1e1b;--mut:#6b685f;--card:#fff;--me:#1f5fbf;--meT:#fff;--bd:#dedbd2;--acc:#1f5fbf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ecebe6;--mut:#a09d93;--card:#232321;--me:#3b82f6;--meT:#fff;--bd:#383733;--acc:#6aa3ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#ecebe6;--mut:#a09d93;--card:#232321;--me:#3b82f6;--meT:#fff;--bd:#383733;--acc:#6aa3ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(135deg,#1f5fbf,#2c8f7b);color:#fff;border:0}
+h1{font-size:17px;margin:0}
+header small{color:#d8e8ff;display:block;font-size:12px}
+.head-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cfg-bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--bd);align-items:center;font-size:13px}
+.cfg-bar select,.cfg-bar input{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)}
+.cfg-bar input[type="password"]{min-width:150px;flex:1}
+.cfg-bar input[type="text"]{min-width:140px;flex:1}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px}
+#log{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:92%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;box-shadow:0 1px 2px rgba(0,0,0,.06);line-height:1.5}
+.u{align-self:flex-end;background:linear-gradient(135deg,var(--me),#5b8def);color:var(--meT);border-radius:16px 16px 4px 16px}
+.a{align-self:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:4px 16px 16px 16px}
+.src{font-size:13px;margin-top:8px;color:var(--mut);white-space:normal}
+.src a{color:var(--acc);display:block;margin-top:2px}
+#quick{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto}
+#quick button{flex:none;background:var(--card);border:1px solid var(--bd);color:var(--fg);border-radius:16px;padding:6px 12px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+#bar{display:flex;gap:8px;padding:8px 12px 12px;border-top:1px solid var(--bd)}
+#box{flex:1;resize:none;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);max-height:120px}
+#send{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:0 16px}
+#send:disabled{opacity:.5}
+nav{display:flex;border-bottom:1px solid var(--bd)}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px;color:var(--mut)}
+nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
+.pn{flex:1;overflow-y:auto;padding:12px;display:none;flex-direction:column;gap:10px}
+.pn.on{display:flex}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;font-size:14px;white-space:normal}
+.c b{font-size:15px}
+.c .k{color:var(--mut)}
+.c textarea,.c input{width:100%;font:inherit;font-size:14px;margin-top:6px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:14px;text-decoration:none;display:inline-block}
+.btn.s{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+.btn:disabled{opacity:.5}
+.warn{color:#b45309}
+#note{padding:6px 16px;font-size:13px;color:var(--mut)}
+.m ul{margin:6px 0;padding-left:20px}
+.m p{margin:0 0 6px}
+.m p:last-child{margin:0}
+.av{display:flex;gap:8px;align-items:flex-start;max-width:96%}
+.av .ic{flex:none;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1f5fbf,#33b27a);display:flex;align-items:center;justify-content:center;font-size:16px}
+.av .m{max-width:none}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mut);animation:b 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+.prog{height:6px;border-radius:3px;background:var(--bd);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;background:var(--bd);margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>CES Opportunity Hunter</h1><small>Version API gratuite — sans Claude</small></div>
+  <div class="head-actions">
+    <button class="ghost" id="toggleCfg">API</button>
+    <button class="ghost" id="reset">Effacer</button>
+  </div>
+</header>
+<div class="cfg-bar" id="cfgBar">
+  <select id="provider" title="Fournisseur IA">
+    <option value="openrouter">OpenRouter (free)</option>
+    <option value="groq">Groq (free tier)</option>
+    <option value="gemini">Gemini (free tier)</option>
+    <option value="ollama">Ollama (local)</option>
+  </select>
+  <input id="model" type="text" placeholder="Modèle (optionnel)">
+  <input id="apikey" type="password" placeholder="Clé API (inutile pour Ollama)">
+  <button class="btn s" id="saveCfg">Sauver</button>
+</div>
+<nav id="nav">
+  <button data-t="chat" class="on">Chat</button>
+  <button data-t="offres">Offres</button>
+  <button data-t="valid">À valider</button>
+  <button data-t="suivi">Suivi</button>
+</nav>
+<div id="log"></div>
+<div class="pn" id="offres"></div>
+<div class="pn" id="valid"></div>
+<div class="pn" id="suivi"></div>
+<div id="note"></div>
+<div id="quick"></div>
+<div id="bar"><textarea id="box" rows="1" placeholder="Écris à ton agent…"></textarea><button id="send">Envoyer</button></div>
+
+<script>
+const RULES = `Tu es CES Opportunity Hunter, l’assistant personnel de l'utilisateur. Réponds toujours en français, de façon claire et concise (écran de téléphone).
+PROFIL : 21 ans, Castres, permis B. BUT3 Techniques de Commercialisation (parcours Développement de la relation client), IUT Castres, 2024-2027. Langues : français natif, anglais B1, espagnol B1 (ne propose pas de missions exigeant un anglais courant). Expériences : stage relation client chez Only Assurance (relances impayés, CRM Odoo, devis), organisation d’un défilé de mode au Jardin de l’Évêché à Castres (~100 spectateurs, lieu négocié, logistique), bénévolat Action Contre la Faim à Djibouti (2023-2024). Compétences : vente, négociation, prospection, suivi client, bases du marketing digital, Excel, PowerPoint, Word. Intérêts : jiu-jitsu brésilien, grappling, voyages, cuisine, cultures.
+OBJECTIF UNIQUE : volontariat Corps européen de solidarité (CES) après son BUT, 6 à 12 mois, départ dans 6 à 12 mois, frais pris en charge au maximum. Il ne veut PAS de stage : ne propose jamais de stage, uniquement des volontariats CES.
+SECTEURS : sport, éducation, social/humanitaire, communication/marketing, protection animale.
+GÉOGRAPHIE : priorité 1 Irlande, Malte ; priorité 2 Pays-Bas, Danemark, Suède, Finlande, Allemagne, Portugal, Espagne ; priorité 3 Amérique et Asie en complément. Ne présente jamais une mission hors pays admissibles comme une mission CES. Vérifie les exigences linguistiques.
+CV RÉEL (source de vérité, n’ajoute rien d’autre) : l'utilisateur, Castres, , , permis B. Profil : en 3e année de BUT TC, souhaite partir à l’étranger après son diplôme en volontariat pour vivre une expérience internationale et progresser en anglais. Expériences : Stagiaire gestion de la relation client, Only Assurance, Castres, 3 mois 2025-2026 (relances clients par téléphone et courriel pour impayés et pièces manquantes via CRM Odoo ; devis ; communication et suivi client) ; Organisateur défilé de mode, Jardin de l’Évêché, Castres, 2024-2025 (événement public d’une centaine de spectateurs, recherche et négociation du lieu, logistique) ; Bénévole Action Contre la Faim, Djibouti, 2023-2024 (actions de terrain à l’international, travail d’équipe, adaptabilité). Compétences : vente, négociation, relance et suivi client, devis, prospection, bases du marketing digital, analyse commerciale, business plan, Odoo, Pack Office. Sa tutrice de stage est Marylin Naceur (ne la mentionne pas dans les candidatures de volontariat sauf demande). L’objectif du CV est un volontariat de 6 à 12 mois (ne jamais écrire « stage de 12 semaines », même si son CV PDF le dit).
+RÈGLES : cherche d’abord sur youth.europa.eu/solidarity et les sites officiels des organisations. Vérifie la date limite : n’affiche pas comme active une offre dont la date limite est dépassée. Pour chaque offre : organisation, pays/ville, domaine, durée, dates, date limite, langue, frais pris en charge (pris en charge / partiels / non pris en charge / à confirmer), lien officiel, contact officiel, note /10 expliquée. Ne fabrique jamais d’adresse e-mail, ne prétends jamais qu’une mission est entièrement financée sans confirmation officielle, n’invente aucune information. Si rien de pertinent, dis-le. Pour les candidatures : e-mail personnalisé et lettre adaptés à l’organisation, anglais simple adapté au B1, jamais générique. Tu ne peux pas envoyer d’e-mail : tu rédiges, il copie et envoie lui-même. Si une information est inconnue, dis-le.`;
+
+const KEY = 'ces_hunter_v1';
+const OK = 'ces_opps_v1';
+const CFG_KEY = 'ces_free_cfg_v1';
+
+const DEFAULTS = {
+  openrouter: 'openrouter/free',
+  groq: 'llama-3.3-70b-versatile',
+  gemini: 'gemini-3.8-flash',
+  ollama: 'llama3.2'
+};
+
+const $=id=>document.getElementById(id);
+const log=$('log'),box=$('box'),send=$('send'),note=$('note');
+
+let turns=[], opps=[], ctl=null;
+let cfg={provider:'gemini', model:'', key:''};
+try{turns=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){turns=[]}
+try{opps=JSON.parse(localStorage.getItem(OK)||'[]')}catch(e){opps=[]}
+try{cfg={...cfg,...JSON.parse(localStorage.getItem(CFG_KEY)||'{}')}}catch(e){}
+
+$('provider').value=cfg.provider;
+$('model').value=cfg.model;
+$('apikey').value=cfg.key;
+$('toggleCfg').onclick=()=>{const b=$('cfgBar');b.style.display=b.style.display==='none'?'flex':'none'};
+$('saveCfg').onclick=()=>{
+  cfg={provider:$('provider').value, model:$('model').value.trim(), key:$('apikey').value.trim()};
+  try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg))}catch(e){}
+  note.textContent='Configuration API enregistrée en local ('+cfg.provider+' — '+(cfg.model||DEFAULTS[cfg.provider])+').';
+};
+
+async function llmChat(messages, {signal, systemText}={}){
+  const p=cfg.provider;
+  const model=cfg.model||DEFAULTS[p];
+  if(p!=='ollama' && !cfg.key){
+    throw new Error('Clé API manquante : renseigne ta clé dans la barre API en haut puis clique sur Sauver.');
+  }
+  const sys=systemText||RULES;
+  const full=[{role:'system',content:sys},...messages];
+
+  if(p==='openrouter'||p==='groq'){
+    const url=p==='openrouter'
+      ?'https://openrouter.ai/api/v1/chat/completions'
+      :'https://api.groq.com/openai/v1/chat/completions';
+    const res=await fetch(url,{
+      method:'POST',signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+      body:JSON.stringify({model,messages:full,temperature:0.3})
+    });
+    if(!res.ok){const t=await res.text().catch(()=>'');throw new Error('HTTP '+res.status+' '+(t.slice(0,120)))}
+    const data=await res.json();
+    return data.choices?.[0]?.message?.content||'';
+  }
+  if(p==='gemini'){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const contents=messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+    const res=await fetch(url,{
+      method:'POST',signal,
+      headers:{'Content-Type':'application/json','x-goog-api-key':cfg.key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents})
+    });
+    if(!res.ok){const t=await res.text().catch(()=>'');throw new Error('HTTP '+res.status+' '+(t.slice(0,120)))}
+    const data=await res.json();
+    return (data.candidates?.[0]?.content?.parts||[]).filter(pt=>!pt.thought&&pt.text).map(pt=>pt.text).join('');
+  }
+  if(p==='ollama'){
+    const res=await fetch('http://localhost:11434/api/chat',{
+      method:'POST',signal,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model,messages:full,stream:false})
+    });
+    if(!res.ok)throw new Error('Ollama HTTP '+res.status);
+    const data=await res.json();
+    return data.message?.content||'';
+  }
+  throw new Error('Fournisseur inconnu : '+p);
+}
+
+async function llmJson(prompt){
+  const txt=await llmChat([{role:'user',content:prompt}]);
+  const clean=txt.replace(/^```json\s*/i,'').replace(/\s*```$/,'').trim();
+  const s=clean.search(/[\[{]/);
+  const e=Math.max(clean.lastIndexOf('}'),clean.lastIndexOf(']'));
+  if(s>=0 && e>s) return JSON.parse(clean.slice(s,e+1));
+  return JSON.parse(clean);
+}
+
+const QUICK=[
+  ["Rapport du jour","Fais-moi le rapport du jour : propose des pistes d’offres CES (Irlande, Malte en priorité) et rappelle les liens officiels à vérifier."],
+  ["Pays-Bas & Nord","Propose des pistes de volontariats CES aux Pays-Bas, Danemark, Suède, Finlande ouverts aux candidats français avec un anglais B1."],
+  ["Sport & CES","Propose des pistes d’organisations CES dans le sport (clubs, fédérations, jeunesse) ouvertes aux candidats français."],
+  ["Rédiger un e-mail","Aide-moi à rédiger un e-mail de candidature personnalisé. Demande-moi l’offre visée."]
+];
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(turns.slice(-30)))}catch(e){}}
+function so(){try{localStorage.setItem(OK,JSON.stringify(opps))}catch(e){}}
+function inl(p,t){t.split(/(\*\*[^*]+\*\*)/).forEach(x=>{if(/^\*\*[^*]+\*\*$/.test(x)){const b=document.createElement('b');b.textContent=x.slice(2,-2);p.appendChild(b)}else p.appendChild(document.createTextNode(x))})}
+function fmt(d,text){d.textContent='';let ul=null;String(text).split('\n').forEach(l=>{const m=l.match(/^\s*[-•*]\s+(.*)/);if(m){if(!ul){ul=document.createElement('ul');d.appendChild(ul)}const li=document.createElement('li');inl(li,m[1]);ul.appendChild(li)}else{ul=null;if(l.trim()){const p=document.createElement('p');inl(p,l.replace(/^#+\s*/,''));d.appendChild(p)}}})}
+function add(role,text,srcs){
+  const d=document.createElement('div');
+  d.className='m '+(role==='user'?'u':'a');
+  if(role==='user'){d.textContent=text;log.appendChild(d)}
+  else{
+    const w=document.createElement('div');w.className='av';
+    const ic=document.createElement('div');ic.className='ic';ic.textContent='🌍';
+    w.appendChild(ic);
+    if(text==='…'){d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>'}
+    else fmt(d,text);
+    w.appendChild(d);log.appendChild(w);
+  }
+  if(srcs&&srcs.length)addSrc(d,srcs);
+  log.scrollTop=log.scrollHeight;
+  return d;
+}
+function addSrc(d,srcs){
+  const s=document.createElement('div');s.className='src';s.textContent='Sources :';
+  srcs.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=x.title||x.url;s.appendChild(a)});
+  d.appendChild(s);
+}
+function render(){
+  log.textContent='';
+  if(!turns.length)add('assistant','Bonjour l'utilisateur ! Cette version fonctionne sans Claude avec une API gratuite (OpenRouter, Groq, Gemini ou Ollama en local). Renseigne ta clé dans la barre API en haut puis clique sur Sauver. Par quoi on commence ?');
+  turns.forEach(t=>add(t.role,t.content,t.sources));
+}
+$('reset').onclick=()=>{if(ctl)ctl.abort();turns=[];save();render()};
+const q=$('quick');
+QUICK.forEach(([l,p])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>go(p);q.appendChild(b)});
+
+async function go(text){
+  text=(text||'').trim();
+  if(!text||send.disabled)return;
+  box.value='';note.textContent='';
+  turns.push({role:'user',content:text});save();render();
+  const bubble=add('assistant','…');
+  send.disabled=true;ctl=new AbortController();
+  const today=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const sys=RULES+'\nDate du jour : '+today+'. Note : tu n’as pas de recherche web en direct dans cette version HTML autonome ; rappelle-le si l’utilisateur demande une vérification de date limite en temps réel.\nOffres déjà enregistrées : '+(opps.map((o,i)=>(i+1)+'. '+o.titre+' — '+o.organisation+' ('+o.pays+', limite '+(o.date_limite||'?')+', statut '+o.statut+')').join(' | ')||'aucune')+'.';
+  const hist=turns.slice(-12).map(t=>({role:t.role,content:t.content}));
+  while(hist.length&&hist[0].role!=='user')hist.shift();
+  try{
+    const reply=await llmChat(hist,{signal:ctl.signal,systemText:sys});
+    turns.push({role:'assistant',content:reply,sources:[]});
+  }catch(e){
+    if(e.name==='AbortError'){bubble.remove()}
+    else{note.textContent='Erreur : '+e.message;bubble.remove()}
+  }finally{send.disabled=false;ctl=null;save();render()}
+}
+send.onclick=()=>go(box.value);
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(hover:hover)').matches){e.preventDefault();go(box.value)}});
+
+function tab(t){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('log').style.display=t==='chat'?'flex':'none';
+  $('quick').style.display=t==='chat'?'flex':'none';
+  $('bar').style.display=t==='chat'?'flex':'none';
+  $('offres').classList.toggle('on',t==='offres');
+  $('valid').classList.toggle('on',t==='valid');
+  $('suivi').classList.toggle('on',t==='suivi');
+  if(t==='suivi')rS();
+  if(t==='offres')rO();
+  if(t==='valid')rV();
+}
+$('nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+function el(tag,cls,txt){const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;return d}
+function btn(txt,fn,cls){const b=el('button','btn '+(cls||''),txt);b.onclick=fn;return b}
+
+const STAT=["À étudier","Opportunité vérifiée","Offre fermée","Candidature à préparer","Brouillon créé","En attente de validation","Candidature envoyée par moi","Réponse reçue","Entretien","Accepté","Refusé","Relance nécessaire"];
+let sortBy='note',hideExp=true;
+function parseD(t){if(!t)return null;let m=String(t).match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);const d=Date.parse(t);return isNaN(d)?null:new Date(d)}
+function expired(o){const d=parseD(o.date_limite);return !!d&&d<new Date(new Date().setHours(0,0,0,0))}
+const okMail=m=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m||'');
+const okUrl=u=>/^https?:\/\//.test(u||'');
+
+async function verify(i){
+  const o=opps[i];
+  const ask=RULES+'\nAnalyse cette offre CES (sans inventer de date ni d’e-mail si tu n’en es pas sûr) : '+JSON.stringify({titre:o.titre,organisation:o.organisation,lien:o.lien})+'\nRéponds UNIQUEMENT par un JSON {"ouverte":null,"date_limite":"","frais":"","email":null,"commentaire":"1 phrase"}.';
+  try{
+    const r=await llmJson(ask);
+    if(r){
+      if(r.date_limite)o.date_limite=r.date_limite;
+      if(r.frais)o.frais=r.frais;
+      if(okMail(r.email))o.email=r.email;
+      o.verif=r.commentaire||'';
+      so();
+    }
+  }catch(e){note.textContent='Vérification impossible : '+e.message}
+}
+async function lettre(i){
+  const o=opps[i];
+  const ask=RULES+'\nRédige une lettre de motivation (une page maximum) pour cette offre, personnalisée, avec Only Assurance, Djibouti et le défilé de mode, anglais simple (B1) si l’organisation est étrangère. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"lettre":""}. N’invente aucun fait.';
+  try{const r=await llmJson(ask);if(r&&r.lettre){o.lettre=String(r.lettre);so()}}catch(e){note.textContent='Lettre impossible : '+e.message}
+}
+async function cvA(i){
+  const o=opps[i];
+  const ask=RULES+'\nAdapte le CV de l'utilisateur à cette offre : propose (1) un titre/objectif d’une ligne, (2) un paragraphe « Profil & objectif » de 3 à 4 phrases, (3) les puces d’expérience reformulées et réordonnées selon l’offre (Only Assurance, défilé de mode, Djibouti), (4) les compétences à mettre en avant en premier. Utilise uniquement les faits du CV réel. Anglais simple (B1) si l’organisation est étrangère. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"cv":"texte complet"}.';
+  try{const r=await llmJson(ask);if(r&&r.cv){o.cv=String(r.cv);so()}}catch(e){note.textContent='CV adapté impossible : '+e.message}
+}
+function cp(t){try{navigator.clipboard.writeText(t).then(()=>note.textContent='Copié.',()=>note.textContent='Copie impossible : sélectionne le texte à la main.')}catch(e){note.textContent='Copie impossible : sélectionne le texte à la main.'}}
+function csv(){
+  const h=['Organisation','Pays','Mission','Programme','Date candidature','E-mail','Statut','Relance','Réponse','Prochaine action'];
+  const q=v=>'"'+String(v||'').replace(/"/g,'""')+'"';
+  return [h.map(q).join(';')].concat(opps.map(o=>[o.organisation,o.pays,o.titre,'CES',o.date_cand,o.email,o.statut,o.relance,o.reponse,o.action].map(q).join(';'))).join('\n');
+}
+function rS(){
+  const p=$('suivi');p.textContent='';
+  const n=k=>opps.filter(o=>o.statut===k).length;
+  const td=new Date().toISOString().slice(0,10);
+  const due=opps.filter(o=>o.relance&&o.relance<=td&&!['Accepté','Refusé'].includes(o.statut));
+  if(due.length){
+    const d=el('div','c warn');d.appendChild(el('b','','À faire aujourd’hui : relancer'));
+    due.forEach(o=>d.appendChild(el('div','',(o.organisation||'?')+' (relance prévue le '+o.relance+')')));
+    p.appendChild(d);
+  }
+  p.appendChild(el('div','c',opps.length+' offre(s) · '+n('Candidature envoyée par moi')+' envoyée(s) · '+n('Réponse reçue')+' réponse(s) · '+n('Entretien')+' entretien(s)'));
+  const t=el('div','row');
+  t.appendChild(btn('Copier le tableau (CSV)',()=>cp(csv()),'s'));
+  t.appendChild(btn('Copier la sauvegarde',()=>cp(JSON.stringify(opps)),'s'));
+  t.appendChild(btn('Restaurer une sauvegarde',()=>rest(),'s'));
+  p.appendChild(t);
+  if(!opps.length)p.appendChild(el('div','c','Rien à suivre pour l’instant.'));
+  opps.forEach(o=>{
+    const c=el('div','c');
+    c.appendChild(el('b','',(o.organisation||'?')+' — '+(o.titre||'')));
+    const sel=el('select');
+    sel.style.cssText='width:100%;margin-top:6px;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font:inherit';
+    STAT.forEach(k=>{const op=el('option','',k);op.value=k;if(k===o.statut)op.selected=true;sel.appendChild(op)});
+    sel.onchange=()=>{o.statut=sel.value;so()};
+    c.appendChild(sel);
+    [['date_cand','Date de candidature','date'],['relance','Date de relance','date'],['reponse','Réponse reçue','text'],['action','Prochaine action','text']].forEach(([k,l,ty])=>{
+      c.appendChild(el('div','k',l));
+      const i=el('input');i.type=ty;i.value=o[k]||'';i.oninput=()=>{o[k]=i.value;so()};c.appendChild(i);
+    });
+    p.appendChild(c);
+  });
+}
+function rest(){
+  const p=$('suivi');const ta=el('textarea');ta.placeholder='Colle ici ta sauvegarde (texte JSON)';ta.rows=4;
+  const c=el('div','c');c.appendChild(ta);
+  c.appendChild(btn('Restaurer',()=>{try{const a=JSON.parse(ta.value);if(Array.isArray(a)){opps=a;so();rS()}}catch(e){note.textContent='Sauvegarde invalide.'}}));
+  p.insertBefore(c,p.children[2]);
+}
+function rO(){
+  const p=$('offres');p.textContent='';
+  const top=el('div','row');
+  const b=btn('Générer des pistes et e-mails',()=>search(true));b.id='go';b.disabled=!!window.busy;top.appendChild(b);
+  const addLink=el('a','btn s','Ouvrir youth.europa.eu');addLink.href='https://youth.europa.eu/solidarity_fr';addLink.target='_blank';addLink.rel='noopener';top.appendChild(addLink);
+  p.appendChild(top);
+  const pg=el('div','prog');pg.id='prog';pg.style.display=window.busy?'block':'none';pg.appendChild(el('i'));p.appendChild(pg);
+  p.appendChild(el('div','k','Sans recherche web serveur, l’IA génère des pistes à vérifier sur youth.europa.eu/solidarity. Vérifie toujours les dates limites et e-mails.'));
+  const ct=el('div','row');
+  ct.appendChild(btn('Tri : '+(sortBy==='note'?'note':'date limite'),()=>{sortBy=sortBy==='note'?'date':'note';rO()},'s'));
+  ct.appendChild(btn(hideExp?'Afficher les offres expirées':'Masquer les offres expirées',()=>{hideExp=!hideExp;rO()},'s'));
+  p.appendChild(ct);
+  if(!opps.length)p.appendChild(el('div','c','Aucune offre pour l’instant.'));
+  opps.map((o,i)=>[o,i]).filter(([o])=>!(hideExp&&(expired(o)||o.statut==='Offre fermée'))).sort((x,y)=>sortBy==='note'?(y[0].note||0)-(x[0].note||0):(parseD(x[0].date_limite)||new Date(9e12))-(parseD(y[0].date_limite)||new Date(9e12))).forEach(([o,i])=>{
+    const c=el('div','c');
+    const tt=el('b','',o.titre||'Offre');c.appendChild(tt);
+    if(o.statut)tt.appendChild(el('span','badge',o.statut));
+    if(o.verif)c.appendChild(el('div','k','Vérification : '+o.verif));
+    c.appendChild(el('div','k',(o.organisation||'?')+' · '+(o.ville||'')+' '+(o.pays||'')));
+    c.appendChild(el('div','',(o.dates||'dates ?')+' · date limite : '+(o.date_limite||'?')));
+    c.appendChild(el('div','',(o.frais||'frais à confirmer')));
+    c.appendChild(el('div','',(o.note?'Note '+o.note+'/10 — ':'')+(o.pourquoi||'')));
+    c.appendChild(el('div',okMail(o.email)?'':'warn','Contact : '+(okMail(o.email)?o.email:'aucun e-mail officiel trouvé')));
+    const r=el('div','row');
+    if(okUrl(o.lien)){const a=el('a','btn s','Annonce');a.href=o.lien;a.target='_blank';a.rel='noopener';r.appendChild(a)}
+    if(!o.draft)r.appendChild(btn('Préparer l’e-mail',async function(){this.disabled=true;this.textContent='Rédaction…';await draft(i);rO()}));
+    else r.appendChild(el('span','k','E-mail prêt (onglet À valider)'));
+    r.appendChild(btn('Vérifier',async function(){this.disabled=true;this.textContent='Vérification…';await verify(i);rO()},'s'));
+    r.appendChild(btn('Retirer',()=>{opps.splice(i,1);so();rO()},'s'));
+    c.appendChild(r);p.appendChild(c);
+  });
+}
+
+const QS=[
+  "volontariats CES en Irlande et à Malte (sport, éducation, social, communication, protection animale)",
+  "volontariats CES aux Pays-Bas, Danemark, Suède, Finlande, Allemagne, Portugal ou Espagne, de préférence sport, éducation, social",
+  "volontariats CES à long terme (6 à 12 mois) dans d’autres pays européens éligibles, avec logement, repas et argent de poche pris en charge, anglais B1 suffisant"
+];
+function prog(t,p){let b=$('prog');if(!b)return;b.firstChild.style.width=p+'%';note.textContent=t}
+async function search(){
+  if(window.busy)return;
+  window.busy=true;
+  const bt=$('go');if(bt)bt.disabled=true;
+  note.textContent='';$('prog').style.display='block';
+  const today=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  let n=0;
+  for(let q=0;q<QS.length;q++){
+    prog('Recherche '+(q+1)+'/'+QS.length+' en cours…',q/QS.length*60);
+    const ask=RULES+'\nDate du jour : '+today+'.\nTÂCHE (volontariats CES uniquement, aucun stage) : propose des pistes réalistes d’organisations d’accueil CES accessibles avec un anglais B1 : '+QS[q]+'. Ignore celles déjà trouvées : '+opps.map(o=>o.titre).join(' ; ')+'.\nRéponds UNIQUEMENT par un tableau JSON, sans texte autour. Chaque élément : {"piste":"A","titre":"","organisation":"","pays":"","ville":"","dates":"","date_limite":null,"langue":"","frais":"à confirmer","note":nombre sur 10,"pourquoi":"1 phrase","lien":"https://youth.europa.eu/solidarity_fr","email":null}. N’invente jamais un e-mail ni une date : mets null.';
+    try{
+      const r=await llmJson(ask);
+      (Array.isArray(r)?r:[]).filter(x=>x&&x.titre).forEach(x=>{
+        if(!opps.some(o=>o.titre===x.titre&&o.organisation===x.organisation)){
+          x.id=Date.now()+'_'+n++;x.statut='Opportunité à vérifier';opps.push(x);
+        }
+      });
+      so();rO();
+    }catch(e){
+      note.textContent='Erreur pendant la génération : '+e.message;
+      window.busy=false;rO();return;
+    }
+  }
+  prog(n+' nouvelle(s) piste(s). Rédaction des e-mails…',65);
+  await draftAll();
+  window.busy=false;$('prog').style.display='none';
+  note.textContent=n+' nouvelle(s) piste(s) et leurs e-mails sont prêts dans « À valider ». Vérifie les adresses officielles avant d’envoyer.';
+  rO();
+}
+async function draftAll(){
+  const L=opps.filter(o=>!o.draft);
+  for(let k=0;k<L.length;k++){
+    prog('E-mail '+(k+1)+'/'+L.length+'…',65+k/Math.max(L.length,1)*35);
+    await draft(opps.indexOf(L[k]));
+  }
+}
+async function draft(i){
+  const o=opps[i];
+  const ask=RULES+'\nRédige un e-mail de candidature personnalisé pour cette offre (jamais générique, valorise Only Assurance, Djibouti, le défilé de mode, adapté à l’organisation). Anglais simple (B1) si l’organisation est étrangère, sinon français. Précise qu’il candidate à un volontariat CES de 6 à 12 mois après son BUT. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"objet":"","corps":""}. Signature : l'utilisateur, . N’invente aucun fait.';
+  try{
+    const r=await llmJson(ask);
+    if(r&&r.corps){o.draft={objet:String(r.objet||''),corps:String(r.corps)};o.statut='En attente de validation';so()}
+  }catch(e){note.textContent='Rédaction impossible : '+e.message}
+}
+function rV(){
+  const p=$('valid');p.textContent='';
+  p.appendChild(el('div','k','Rien n’est envoyé sans toi : « Approuver et ouvrir dans Gmail » ouvre Gmail avec l’e-mail prérempli, c’est toi qui appuies sur Envoyer.'));
+  const L=opps.map((o,i)=>[o,i]).filter(([o])=>o.draft);
+  if(!L.length)p.appendChild(el('div','c','Aucun e-mail préparé.'));
+  L.forEach(([o,i])=>{
+    const c=el('div','c');
+    c.appendChild(el('b','',o.organisation||o.titre));
+    c.appendChild(el('div','k','Statut : '+o.statut));
+    const to=el('input');to.value=okMail(o.email)?o.email:'';to.placeholder='Adresse e-mail du destinataire (à vérifier sur le site officiel)';to.oninput=()=>{o.email=to.value.trim();so()};c.appendChild(to);
+    const su=el('input');su.value=o.draft.objet;su.oninput=()=>{o.draft.objet=su.value;so()};c.appendChild(su);
+    const bd=el('textarea');bd.rows=9;bd.value=o.draft.corps;bd.oninput=()=>{o.draft.corps=bd.value;so()};c.appendChild(bd);
+    if(o.lettre){c.appendChild(el('div','k','Lettre de motivation'));const lt=el('textarea');lt.rows=10;lt.value=o.lettre;lt.oninput=()=>{o.lettre=lt.value;so()};c.appendChild(lt)}
+    if(o.cv){c.appendChild(el('div','k','CV adapté (à reporter dans ton CV)'));const cv=el('textarea');cv.rows=10;cv.value=o.cv;cv.oninput=()=>{o.cv=cv.value;so()};c.appendChild(cv)}
+    const r=el('div','row');
+    r.appendChild(btn(o.cv?'Copier le CV adapté':'Adapter mon CV',async function(){if(o.cv){cp(o.cv);return}this.disabled=true;this.textContent='Adaptation…';await cvA(i);rV()},'s'));
+    r.appendChild(btn(o.lettre?'Copier la lettre':'Rédiger la lettre',async function(){if(o.lettre){cp(o.lettre);return}this.disabled=true;this.textContent='Rédaction…';await lettre(i);rV()},'s'));
+    const a=el('a','btn','Approuver et ouvrir dans Gmail');a.target='_blank';a.rel='noopener';
+    a.onclick=e=>{
+      if(!okMail(o.email)){e.preventDefault();note.textContent='Ajoute d’abord une adresse e-mail vérifiée.';return}
+      a.href='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(o.email)+'&su='+encodeURIComponent(o.draft.objet)+'&body='+encodeURIComponent(o.draft.corps);
+      o.statut='Approuvé, ouvert dans Gmail (pas encore confirmé envoyé)';so();
+    };
+    r.appendChild(a);
+    r.appendChild(btn('J’ai envoyé',()=>{o.statut='Candidature envoyée par moi';o.date_cand=new Date().toISOString().slice(0,10);so();rV()},'s'));
+    r.appendChild(btn('Supprimer le brouillon',()=>{delete o.draft;o.statut='Candidature à préparer';so();rV()},'s'));
+    c.appendChild(r);p.appendChild(c);
+  });
+}
+
+tab('chat');
+render();
+if(cfg.provider!=='ollama' && !cfg.key){
+  note.textContent='Renseigne ta clé API gratuite (OpenRouter, Groq ou Gemini) dans la barre ci-dessus, ou choisis Ollama en local.';
+}
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body>
+</html>
