@@ -364,9 +364,11 @@ function rO(){
     c.appendChild(el('div','',(o.frais||'frais à confirmer')));
     c.appendChild(el('div','',(o.note?'Note '+o.note+'/10 — ':'')+(o.pourquoi||'')));
     c.appendChild(el('div',okMail(o.email)?'':'warn','Contact : '+(okMail(o.email)?o.email:'aucun e-mail officiel trouvé')));
+    const check=el('label','k','');const verified=el('input');verified.type='checkbox';verified.checked=!!o.source_verified;verified.onchange=()=>{o.source_verified=verified.checked;o.statut=verified.checked?'Offre officielle vérifiée':'Piste IA à vérifier';so();rO()};check.appendChild(verified);check.appendChild(document.createTextNode(' J’ai consulté une annonce officielle et vérifié qu’elle est encore ouverte.'));c.appendChild(check);
     const r=el('div','row');
     if(okUrl(o.lien)){const a=el('a','btn s','Annonce');a.href=o.lien;a.target='_blank';a.rel='noopener';r.appendChild(a)}
-    if(!o.draft)r.appendChild(btn('Préparer l’e-mail',async function(){this.disabled=true;this.textContent='Rédaction…';await draft(i);rO()}));
+    if(!o.draft&&o.source_verified)r.appendChild(btn('Préparer l’e-mail',async function(){this.disabled=true;this.textContent='Rédaction…';await draft(i);rO()}));
+    else if(!o.draft)r.appendChild(el('span','k','Consulte et valide l’annonce officielle avant de préparer un e-mail.'));
     else r.appendChild(el('span','k','E-mail prêt (onglet À valider)'));
     r.appendChild(btn('Analyser la pertinence',async function(){this.disabled=true;this.textContent='Analyse…';await verify(i);rO()},'s'));
     r.appendChild(btn('Retirer',()=>{opps.splice(i,1);so();rO()},'s'));
@@ -403,10 +405,9 @@ async function search(){
       window.busy=false;rO();return;
     }
   }
-  prog(n+' nouvelle(s) piste(s). Rédaction des e-mails…',65);
-  await draftAll();
+  prog(n+' piste(s) générée(s). Aucune candidature préparée : consulte d’abord les annonces officielles.',100);
   window.busy=false;$('prog').style.display='none';
-  note.textContent=n+' nouvelle(s) piste(s) et leurs e-mails sont prêts dans « À valider ». Vérifie les adresses officielles avant d’envoyer.';
+  note.textContent=n+' piste(s) générée(s). Ce ne sont pas des offres confirmées. Consulte les annonces officielles avant de préparer une candidature.';
   rO();
 }
 async function draftAll(){
