@@ -71,7 +71,7 @@ nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
 </head>
 <body>
 <header>
-  <div><h1>CES Opportunity Hunter</h1><small>Version API gratuite — sans Claude</small></div>
+  <div><h1>CES Opportunity Hunter</h1><small>Assistant CES · profil privé sur cet appareil</small></div>
   <div class="head-actions">
     <button class="ghost" id="toggleCfg">API</button>
     <button class="ghost" id="reset">Effacer</button>
@@ -84,7 +84,7 @@ nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
     <option value="gemini">Gemini (free tier)</option>
     <option value="ollama">Ollama (local)</option>
   </select>
-  <input id="model" type="text" placeholder="Modèle (optionnel)">
+  <input id="model" type="text" placeholder="Modèle IA (optionnel)"><textarea id="profile" rows="2" placeholder="Profil personnel (facultatif, stocké uniquement sur cet appareil)"></textarea>
   <input id="apikey" type="password" placeholder="Clé API (inutile pour Ollama)">
   <button class="btn s" id="saveCfg">Sauver</button>
 </div>
@@ -121,6 +121,8 @@ const log=$('log'),box=$('box'),send=$('send'),note=$('note');
 
 let turns=[], opps=[], ctl=null;
 let cfg={provider:'gemini', model:'', key:''};
+let profile='';
+try{profile=localStorage.getItem('ces_profile_v1')||''}catch(e){}
 try{turns=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){turns=[]}
 try{opps=JSON.parse(localStorage.getItem(OK)||'[]')}catch(e){opps=[]}
 try{cfg={...cfg,...JSON.parse(localStorage.getItem(CFG_KEY)||'{}')}}catch(e){}
@@ -128,6 +130,7 @@ try{cfg={...cfg,...JSON.parse(localStorage.getItem(CFG_KEY)||'{}')}}catch(e){}
 $('provider').value=cfg.provider;
 $('model').value=cfg.model;
 $('apikey').value=cfg.key;
+$('profile').value=profile;
 $('toggleCfg').onclick=()=>{const b=$('cfgBar');b.style.display=b.style.display==='none'?'flex':'none'};
 $('saveCfg').onclick=()=>{
   cfg={provider:$('provider').value, model:$('model').value.trim(), key:$('apikey').value.trim()};
@@ -141,7 +144,7 @@ async function llmChat(messages, {signal, systemText}={}){
   if(p!=='ollama' && !cfg.key){
     throw new Error('Clé API manquante : renseigne ta clé dans la barre API en haut puis clique sur Sauver.');
   }
-  const sys=systemText||RULES;
+  const sys=(systemText||RULES)+(profile?'\n\nPROFIL PERSONNEL (source unique pour les expériences et compétences) :\n'+profile:'\n\nAucun profil personnel renseigné : ne suppose rien et pose une question si nécessaire.');
   const full=[{role:'system',content:sys},...messages];
 
   if(p==='openrouter'||p==='groq'){
@@ -199,6 +202,7 @@ const QUICK=[
 ];
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(turns.slice(-30)))}catch(e){}}
+$('profile').addEventListener('change',()=>{profile=$('profile').value.trim();try{localStorage.setItem('ces_profile_v1',profile)}catch(e){}note.textContent='Profil enregistré uniquement sur cet appareil.';});
 function so(){try{localStorage.setItem(OK,JSON.stringify(opps))}catch(e){}}
 function inl(p,t){t.split(/(\*\*[^*]+\*\*)/).forEach(x=>{if(/^\*\*[^*]+\*\*$/.test(x)){const b=document.createElement('b');b.textContent=x.slice(2,-2);p.appendChild(b)}else p.appendChild(document.createTextNode(x))})}
 function fmt(d,text){d.textContent='';let ul=null;String(text).split('\n').forEach(l=>{const m=l.match(/^\s*[-•*]\s+(.*)/);if(m){if(!ul){ul=document.createElement('ul');d.appendChild(ul)}const li=document.createElement('li');inl(li,m[1]);ul.appendChild(li)}else{ul=null;if(l.trim()){const p=document.createElement('p');inl(p,l.replace(/^#+\s*/,''));d.appendChild(p)}}})}
@@ -270,7 +274,7 @@ $('nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
 function el(tag,cls,txt){const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;return d}
 function btn(txt,fn,cls){const b=el('button','btn '+(cls||''),txt);b.onclick=fn;return b}
 
-const STAT=["À étudier","Opportunité vérifiée","Offre fermée","Candidature à préparer","Brouillon créé","En attente de validation","Candidature envoyée par moi","Réponse reçue","Entretien","Accepté","Refusé","Relance nécessaire"];
+const STAT=["Piste IA à vérifier","Offre officielle vérifiée","Offre fermée","Candidature à préparer","Brouillon créé","En attente de validation","Candidature envoyée par moi","Réponse reçue","Entretien","Accepté","Refusé","Relance nécessaire"];
 let sortBy='note',hideExp=true;
 function parseD(t){if(!t)return null;let m=String(t).match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);const d=Date.parse(t);return isNaN(d)?null:new Date(d)}
 function expired(o){const d=parseD(o.date_limite);return !!d&&d<new Date(new Date().setHours(0,0,0,0))}
@@ -293,12 +297,12 @@ async function verify(i){
 }
 async function lettre(i){
   const o=opps[i];
-  const ask=RULES+'\nRédige une lettre de motivation (une page maximum) pour cette offre, personnalisée, avec Only Assurance, Djibouti et le défilé de mode, anglais simple (B1) si l’organisation est étrangère. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"lettre":""}. N’invente aucun fait.';
+  const ask=RULES+'\nRédige une lettre de motivation personnalisée à partir du profil local fourni, en anglais simple si nécessaire. N’invente aucune expérience. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"lettre":""}. N’invente aucun fait.';
   try{const r=await llmJson(ask);if(r&&r.lettre){o.lettre=String(r.lettre);so()}}catch(e){note.textContent='Lettre impossible : '+e.message}
 }
 async function cvA(i){
   const o=opps[i];
-  const ask=RULES+'\nAdapte le CV du candidat à cette offre : propose (1) un titre/objectif d’une ligne, (2) un paragraphe « Profil & objectif » de 3 à 4 phrases, (3) les puces d’expérience reformulées et réordonnées selon l’offre (Only Assurance, défilé de mode, Djibouti), (4) les compétences à mettre en avant en premier. Utilise uniquement les faits du CV réel. Anglais simple (B1) si l’organisation est étrangère. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"cv":"texte complet"}.';
+  const ask=RULES+'\nAdapte le CV du candidat à cette offre : propose (1) un titre/objectif d’une ligne, (2) un paragraphe « Profil & objectif » de 3 à 4 phrases, (3) les expériences reformulées et réordonnées selon l’offre, (4) les compétences à mettre en avant en premier. Utilise uniquement les faits du profil local fourni. Anglais simple (B1) si l’organisation est étrangère. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"cv":"texte complet"}.';
   try{const r=await llmJson(ask);if(r&&r.cv){o.cv=String(r.cv);so()}}catch(e){note.textContent='CV adapté impossible : '+e.message}
 }
 function cp(t){try{navigator.clipboard.writeText(t).then(()=>note.textContent='Copié.',()=>note.textContent='Copie impossible : sélectionne le texte à la main.')}catch(e){note.textContent='Copie impossible : sélectionne le texte à la main.'}}
@@ -348,11 +352,11 @@ function rest(){
 function rO(){
   const p=$('offres');p.textContent='';
   const top=el('div','row');
-  const b=btn('Générer des pistes et e-mails',()=>search(true));b.id='go';b.disabled=!!window.busy;top.appendChild(b);
-  const addLink=el('a','btn s','Ouvrir youth.europa.eu');addLink.href='https://youth.europa.eu/solidarity_fr';addLink.target='_blank';addLink.rel='noopener';top.appendChild(addLink);
+  const b=btn('Générer des pistes d’organisations',()=>search(true));b.id='go';b.disabled=!!window.busy;top.appendChild(b);
+  const addLink=el('a','btn s','Portail officiel CES');addLink.href='https://youth.europa.eu/solidarity/young-people/volunteering_en';addLink.target='_blank';addLink.rel='noopener';top.appendChild(addLink);
   p.appendChild(top);
   const pg=el('div','prog');pg.id='prog';pg.style.display=window.busy?'block':'none';pg.appendChild(el('i'));p.appendChild(pg);
-  p.appendChild(el('div','k','Sans recherche web serveur, l’IA génère des pistes à vérifier sur youth.europa.eu/solidarity. Vérifie toujours les dates limites et e-mails.'));
+  p.appendChild(el('div','k','Les suggestions IA sont des pistes d’organisations à explorer, pas des offres réelles confirmées. Consulte le portail officiel, ouvre chaque annonce et vérifie dates, critères et frais avant toute candidature.'));
   const ct=el('div','row');
   ct.appendChild(btn('Tri : '+(sortBy==='note'?'note':'date limite'),()=>{sortBy=sortBy==='note'?'date':'note';rO()},'s'));
   ct.appendChild(btn(hideExp?'Afficher les offres expirées':'Masquer les offres expirées',()=>{hideExp=!hideExp;rO()},'s'));
@@ -372,7 +376,7 @@ function rO(){
     if(okUrl(o.lien)){const a=el('a','btn s','Annonce');a.href=o.lien;a.target='_blank';a.rel='noopener';r.appendChild(a)}
     if(!o.draft)r.appendChild(btn('Préparer l’e-mail',async function(){this.disabled=true;this.textContent='Rédaction…';await draft(i);rO()}));
     else r.appendChild(el('span','k','E-mail prêt (onglet À valider)'));
-    r.appendChild(btn('Vérifier',async function(){this.disabled=true;this.textContent='Vérification…';await verify(i);rO()},'s'));
+    r.appendChild(btn('Analyser la pertinence',async function(){this.disabled=true;this.textContent='Analyse…';await verify(i);rO()},'s'));
     r.appendChild(btn('Retirer',()=>{opps.splice(i,1);so();rO()},'s'));
     c.appendChild(r);p.appendChild(c);
   });
@@ -398,7 +402,7 @@ async function search(){
       const r=await llmJson(ask);
       (Array.isArray(r)?r:[]).filter(x=>x&&x.titre).forEach(x=>{
         if(!opps.some(o=>o.titre===x.titre&&o.organisation===x.organisation)){
-          x.id=Date.now()+'_'+n++;x.statut='Opportunité à vérifier';opps.push(x);
+          x.id=Date.now()+'_'+n++;x.statut='Piste IA à vérifier';opps.push(x);
         }
       });
       so();rO();
@@ -422,7 +426,7 @@ async function draftAll(){
 }
 async function draft(i){
   const o=opps[i];
-  const ask=RULES+'\nRédige un e-mail de candidature personnalisé pour cette offre (jamais générique, valorise Only Assurance, Djibouti, le défilé de mode, adapté à l’organisation). Anglais simple (B1) si l’organisation est étrangère, sinon français. Précise qu’il candidate à un volontariat CES de 6 à 12 mois après son BUT. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"objet":"","corps":""}. Ne fabrique aucune coordonnée ; laisse une signature à compléter. N’invente aucun fait.';
+  const ask=RULES+'\nRédige un e-mail de candidature personnalisé à partir du profil local fourni, adapté à l’organisation. Anglais simple (B1) si l’organisation est étrangère, sinon français. Précise qu’il candidate à un volontariat CES de 6 à 12 mois après son BUT. Offre : '+JSON.stringify(o)+'\nRéponds UNIQUEMENT par un JSON {"objet":"","corps":""}. Ne fabrique aucune coordonnée ; laisse une signature à compléter. N’invente aucun fait.';
   try{
     const r=await llmJson(ask);
     if(r&&r.corps){o.draft={objet:String(r.objet||''),corps:String(r.corps)};o.statut='En attente de validation';so()}
