@@ -202,6 +202,7 @@ const QUICK=[
 ];
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(turns.slice(-30)))}catch(e){}}
+$('profile').addEventListener('input',()=>{profile=$('profile').value;try{localStorage.setItem('ces_profile_v1',profile)}catch(e){}});
 $('profile').addEventListener('change',()=>{profile=$('profile').value.trim();try{localStorage.setItem('ces_profile_v1',profile)}catch(e){}note.textContent='Profil enregistré uniquement sur cet appareil.';});
 function so(){try{localStorage.setItem(OK,JSON.stringify(opps))}catch(e){}}
 function inl(p,t){t.split(/(\*\*[^*]+\*\*)/).forEach(x=>{if(/^\*\*[^*]+\*\*$/.test(x)){const b=document.createElement('b');b.textContent=x.slice(2,-2);p.appendChild(b)}else p.appendChild(document.createTextNode(x))})}
@@ -274,7 +275,7 @@ $('nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
 function el(tag,cls,txt){const d=document.createElement(tag);if(cls)d.className=cls;if(txt!=null)d.textContent=txt;return d}
 function btn(txt,fn,cls){const b=el('button','btn '+(cls||''),txt);b.onclick=fn;return b}
 
-const STAT=["Piste IA à vérifier","Offre officielle vérifiée","Offre fermée","Candidature à préparer","Brouillon créé","En attente de validation","Candidature envoyée par moi","Réponse reçue","Entretien","Accepté","Refusé","Relance nécessaire"];
+const STAT=["Piste IA à vérifier","Annonce vérifiée par moi","Offre fermée","Candidature à préparer","Brouillon créé","En attente de validation","Candidature envoyée par moi","Réponse reçue","Entretien","Accepté","Refusé","Relance nécessaire"];
 let sortBy='note',hideExp=true;
 function parseD(t){if(!t)return null;let m=String(t).match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);const d=Date.parse(t);return isNaN(d)?null:new Date(d)}
 function expired(o){const d=parseD(o.date_limite);return !!d&&d<new Date(new Date().setHours(0,0,0,0))}
@@ -365,7 +366,7 @@ function rO(){
     c.appendChild(el('div','',(o.note?'Note '+o.note+'/10 — ':'')+(o.pourquoi||'')));
     c.appendChild(el('div',okMail(o.email)?'':'warn','Contact : '+(okMail(o.email)?o.email:'aucun e-mail officiel trouvé')));
     const source=el('input');source.type='url';source.placeholder='Colle le lien officiel de l’annonce CES';source.value=o.lien||'';source.onchange=()=>{o.lien=source.value.trim();so();rO()};c.appendChild(source);
-    const check=el('label','k','');const verified=el('input');verified.type='checkbox';verified.checked=!!o.source_verified;verified.onchange=()=>{if(verified.checked&&!okUrl(o.lien)){verified.checked=false;note.textContent='Ajoute d’abord le lien de l’annonce officielle.';return;}o.source_verified=verified.checked;o.statut=verified.checked?'Offre officielle vérifiée':'Piste IA à vérifier';so();rO()};check.appendChild(verified);check.appendChild(document.createTextNode(' J’ai consulté cette annonce officielle et vérifié qu’elle est encore ouverte.'));c.appendChild(check);
+    const check=el('label','k','');const verified=el('input');verified.type='checkbox';verified.checked=!!o.source_verified;verified.onchange=()=>{if(verified.checked&&!okUrl(o.lien)){verified.checked=false;note.textContent='Ajoute d’abord le lien de l’annonce officielle.';return;}o.source_verified=verified.checked;o.statut=verified.checked?'Offre officielle vérifiée':'Piste IA à vérifier';so();rO()};check.appendChild(verified);check.appendChild(document.createTextNode(' J’ai moi-même vérifié sur le site officiel que cette annonce est encore ouverte.'));c.appendChild(check);
     const r=el('div','row');
     if(okUrl(o.lien)){const a=el('a','btn s','Annonce');a.href=o.lien;a.target='_blank';a.rel='noopener';r.appendChild(a)}
     if(!o.draft&&o.source_verified)r.appendChild(btn('Préparer l’e-mail',async function(){this.disabled=true;this.textContent='Rédaction…';await draft(i);rO()}));
